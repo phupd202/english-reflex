@@ -1,0 +1,50 @@
+[
+  {
+    "key": "morning-routine",
+    "day": 1,
+    "title": "The Power of a Simple Morning Routine",
+    "topic": "lifestyle",
+    "body": "Many successful people say their day starts long before they get to the office. They **wake up** early, drink a glass of water, and spend ten quiet minutes without their phone. It sounds boring, but a simple **routine** can change how you feel for the rest of the day.\n\nWhy does it work? When the first hour of the day is calm and predictable, your brain doesn't need to **make a decision** about every small thing. You save energy for the important tasks later, like work, study, or a long **commute** in heavy traffic.\n\nYou don't need a perfect plan. Start with one small **habit**, like making your bed or reading two pages of a book. If you miss a day, don't feel guilty. Just start again tomorrow. After a few weeks, you may notice that you feel less **exhausted** and more in control.",
+    "glossary": { "wake up": "thức dậy", "routine": "nếp sinh hoạt", "make a decision": "đưa ra quyết định", "commute": "đi lại (nhà ↔ chỗ làm)", "habit": "thói quen", "exhausted": "kiệt sức" }
+  },
+  {
+    "key": "street-food",
+    "day": 3,
+    "title": "Why Travellers Love Vietnamese Street Food",
+    "topic": "food",
+    "body": "Ask any traveller about Vietnam and they will probably talk about the food. From a steaming bowl of pho at 6 a.m. to a crispy banh mi at midnight, street food is everywhere — and it is cheap, fresh and **delicious**.\n\nThe secret is in the **ingredients**. Vietnamese cooks use lots of fresh herbs, lime, chili and, of course, fish sauce. Every dish has a balance of salty, sour, sweet and spicy flavours. Many visitors say that after going home, they have a **craving** for Vietnamese food that never goes away.\n\nIf you want to **eat out** like a local, look for small plastic stools on the pavement and a crowd of people. Point at what others are eating, smile, and enjoy. And don't forget to finish your meal with a glass of **strong coffee** with condensed milk.",
+    "glossary": { "delicious": "ngon", "ingredients": "nguyên liệu", "craving": "cơn thèm", "eat out": "ăn ngoài", "strong coffee": "cà phê đậm" }
+  },
+  {
+    "key": "slow-travel",
+    "day": 4,
+    "title": "Slow Travel: See Less, Feel More",
+    "topic": "travel",
+    "body": "Some people try to visit five cities in five days. Their **itinerary** is full, but at the end of the trip they only remember airports and hotel lobbies. Slow travel is the opposite idea.\n\nInstead of rushing, you choose one **destination** and stay longer. You **check in** to a small guesthouse, walk around without a map, and talk to people at the local market. You might **come across** a quiet temple or a family-run café that no guidebook mentions.\n\nSlow travel is also kinder to your wallet and to the planet. You spend less on transport, and you support local businesses. Next time you **take a trip**, try planning less and exploring more. The view from a quiet hill at sunset can be just as **breathtaking** as any famous landmark.",
+    "glossary": { "itinerary": "lịch trình", "destination": "điểm đến", "check in": "nhận phòng", "come across": "tình cờ gặp", "take a trip": "đi một chuyến", "breathtaking": "đẹp ngoạn mục" }
+  },
+  {
+    "key": "deep-work",
+    "day": 6,
+    "title": "Deep Work in a Distracted World",
+    "topic": "tech",
+    "body": "Software developers know the feeling: you sit down to fix a bug, and an hour later you have checked email, chatted with a **colleague**, and scrolled through social media — but the bug is still there.\n\nThe writer Cal Newport calls focused, distraction-free effort “deep work”. He argues that people who can do deep work are rare and very valuable. They learn faster and produce better results, and they are more **efficient** because they don't keep switching tasks.\n\nHow can you practise it? Close all unnecessary tabs, put your phone in another room, and work for 45 minutes on one task only. Then take a short break. It feels hard at first, but the effort will **pay off**. You will **meet deadlines** more easily and feel less **overwhelmed** at the end of the day.",
+    "glossary": { "colleague": "đồng nghiệp", "efficient": "hiệu quả", "pay off": "được đền đáp", "meet deadlines": "kịp hạn chót", "overwhelmed": "quá tải" }
+  },
+  {
+    "key": "learn-like-child",
+    "day": 9,
+    "title": "Learn a Language Like a Curious Child",
+    "topic": "learning",
+    "body": "Children don't study grammar tables, yet they become **fluent** in their first language. How? They listen a lot, they copy what they hear, and they are not afraid of making **mistakes**.\n\nAdults can't completely learn like children, but we can borrow some of their habits. Stay **curious**: when you hear a new word in a song or a film, look it up. You will **pick up** more English than you expect. Don't worry about being perfect — just try to communicate.\n\nMost importantly, keep it small and regular. Ten minutes a day is better than three hours once a week. Little by little, you will **make progress**, and one day you will realise that English has become part of your life again.",
+    "glossary": { "fluent": "trôi chảy", "mistakes": "lỗi sai", "curious": "tò mò", "pick up": "học lỏm, tiếp thu", "make progress": "tiến bộ" }
+  },
+  {
+    "key": "plastic-city",
+    "day": 13,
+    "title": "Can a Busy City Go Plastic-Free?",
+    "topic": "environment",
+    "body": "Walk through any **crowded** market in Saigon and you will see plastic everywhere: bags, straws, cups and boxes. It is cheap and **convenient**, but most of it is used for only a few minutes before people **throw** it **away**.\n\nPlastic **pollution** is now a serious problem for rivers and oceans. However, some young Vietnamese are finding creative solutions. Cafés use bamboo or rice straws, and shops in some **neighborhoods** give a discount if you bring your own bag.\n\nNo city can become plastic-free overnight. But small changes, repeated by millions of people, can **reduce** waste a lot. In my opinion, the most **sustainable** choice is often the simplest one: say no to the bag you don't really need.",
+    "glossary": { "crowded": "đông đúc", "convenient": "tiện lợi", "throw": "vứt", "away": "(throw away) vứt đi", "pollution": "ô nhiễm", "neighborhoods": "khu dân cư", "reduce": "giảm", "sustainable": "bền vững" }
+  }
+]
