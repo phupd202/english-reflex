@@ -1,11 +1,12 @@
 import { SettingsForm } from "@/components/SettingsForm";
-import { authEnabled } from "@/lib/auth";
+import { authEnabled, requirePageAuth } from "@/lib/auth";
 import { q1 } from "@/lib/db";
 import { pushConfigured } from "@/lib/push";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
+  await requirePageAuth();
   const s = await q1<{ new_per_day: number; max_reviews: number; reminder_hour: number }>(
     "SELECT new_per_day, max_reviews, reminder_hour FROM settings WHERE id = 1",
   );

@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
 
+/**
+ * iPhone dùng apple-touch-icon (/apple-icon, PNG 180px — iOS bắt buộc PNG).
+ * Các trình duyệt khác dùng icon SVG (1 file, mọi kích thước).
+ */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "English Reflex",
@@ -10,9 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#f6f3ee",
     theme_color: "#f6f3ee",
     icons: [
-      { src: "/icons/192", sizes: "192x192", type: "image/png" },
-      { src: "/icons/512", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/512m", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/apple-icon", sizes: "180x180", type: "image/png" },
     ],
   };
 }

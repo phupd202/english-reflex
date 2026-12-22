@@ -1,15 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { fetchFeed, sendEvent } from "@/lib/client";
 import { sfx } from "@/lib/sfx";
+import { learningDay } from "@/lib/srs";
 import type { Card, FeedEvent, Stats } from "@/lib/types";
 import { FlipCard, NewCard } from "./cards/LearnCards";
 import { EndCard, FactCard, MilestoneCard, SnippetCard } from "./cards/LightCards";
 import { ChoiceCard, ClozeCard, ListenCard, MatchCard, ScrambleCard, SentenceCard } from "./cards/QuizCards";
 import { StatsBar } from "./StatsBar";
 
-function renderCard(card: Card, onResult: (ev: FeedEvent | null, correct?: boolean) => void) {
+type OnResult = (ev: FeedEvent | null, correct?: boolean) => void;
+
+function renderCard(card: Card, onResult: OnResult) {
   switch (card.kind) {
     case "new": return <NewCard card={card} onResult={onResult} />;
     case "flip": return <FlipCard card={card} onResult={onResult} />;
@@ -26,17 +29,65 @@ function renderCard(card: Card, onResult: (ev: FeedEvent | null, correct?: boole
   }
 }
 
+/** Nhãn ngắn cho thẻ đã làm (hiển thị thu gọn khi quay lại feed). */
+function doneLabel(c: Card): string {
+  switch (c.kind) {
+    case "fact": return `💡 ${c.topic}`;
+    case "snippet": return `📰 ${c.title}`;
+    case "match": return `🧩 Ghép cặp: ${c.pairs.map((p) => p.text).join(", ")}`;
+    case "milestone": return "🎉 Đã xong mục tiêu hôm nay";
+    case "end": return "🌙";
+    default: return `${c.kind === "new" ? "🆕" : "✓"} ${c.item.text} — ${c.item.meaning_vi}`;
+  }
+}
+
+/**
+ * Bộ nhớ feed ở cấp module: tồn tại suốt phiên dùng app (chuyển tab không mất).
+ * Quay lại Feed → khôi phục ngay, không gọi API, cuộn tới thẻ chưa làm.
+ */
+const MAX_AGE = 30 * 60_000;
+const memory = {
+  day: "",
+  cards: [] as Card[],
+  stats: null as Stats | null,
+  done: false,
+  completed: new Set<string>(),
+  savedAt: 0,
+};
+
+function memoryValid() {
+  return memory.cards.length > 0 && memory.day === learningDay() && Date.now() - memory.savedAt < MAX_AGE;
+}
+
 export function Feed() {
-  const [cards, setCards] = useState<Card[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [done, setDone] = useState(false);
+  // Khôi phục 1 lần lúc mount (useState initializer chỉ chạy lần đầu)
+  const [restored] = useState(() => {
+    const ok = memoryValid();
+    if (!ok) {
+      memory.cards = [];
+      memory.completed = new Set();
+    }
+    return ok;
+  });
+  const [compact] = useState(() => (restored ? new Set(memory.completed) : new Set<string>()));
+  const [cards, setCards] = useState<Card[]>(() => (restored ? memory.cards : []));
+  const [stats, setStats] = useState<Stats | null>(() => (restored ? memory.stats : null));
+  const [done, setDone] = useState(() => (restored ? memory.done : false));
   const [error, setError] = useState(false);
   const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
   const loading = useRef(false);
   const combo = useRef(0);
   const sentinel = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<Card[]>([]);
+  const cardsRef = useRef<Card[]>(cards);
   cardsRef.current = cards;
+
+  // Đồng bộ state → bộ nhớ module
+  useEffect(() => {
+    memory.cards = cards;
+    memory.stats = stats;
+    memory.done = done;
+    if (stats) memory.day = stats.day;
+  }, [cards, stats, done]);
 
   const loadMore = useCallback(async () => {
     if (loading.current) return;
@@ -47,6 +98,7 @@ export function Feed() {
       setCards((prev) => [...prev, ...res.cards]);
       setStats(res.stats);
       setDone(res.done || res.cards.length === 0);
+      memory.savedAt = Date.now();
     } catch {
       setError(true);
     } finally {
@@ -55,8 +107,17 @@ export function Feed() {
   }, []);
 
   useEffect(() => {
-    loadMore();
-  }, [loadMore]);
+    if (!restored) loadMore();
+  }, [restored, loadMore]);
+
+  // Quay lại feed: cuộn tới thẻ đầu tiên chưa làm (trước khi trình duyệt vẽ → không nháy)
+  useLayoutEffect(() => {
+    if (!restored) return;
+    const target = cards.find((c) => !compact.has(c.id));
+    const el = target && document.querySelector(`[data-card="${CSS.escape(target.id)}"]`);
+    if (el) el.scrollIntoView({ block: "start" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Gần cuối feed → tải thêm (infinite scroll có điểm dừng)
   useEffect(() => {
@@ -67,7 +128,11 @@ export function Feed() {
     return () => io.disconnect();
   }, [loadMore, done, cards.length]);
 
-  const onResult = useCallback((ev: FeedEvent | null, correct?: boolean) => {
+  const onResult = useCallback((id: string, ev: FeedEvent | null, correct?: boolean) => {
+    if (ev?.type !== "save") {
+      memory.completed.add(id);
+      memory.savedAt = Date.now();
+    }
     if (correct === true) {
       combo.current++;
       sfx.correct(combo.current);
@@ -92,9 +157,21 @@ export function Feed() {
     <div className="mx-auto max-w-md">
       <StatsBar stats={stats} />
       <div className="flex flex-col gap-4 px-3 pt-3 pb-28">
-        {cards.map((c) => (
-          <div key={c.id}>{renderCard(c, onResult)}</div>
-        ))}
+        {cards.map((c) =>
+          compact.has(c.id) ? (
+            <div
+              key={c.id}
+              data-card={c.id}
+              className="truncate rounded-2xl bg-white/60 px-4 py-2.5 text-sm text-neutral-500 dark:bg-white/5"
+            >
+              {doneLabel(c)}
+            </div>
+          ) : (
+            <div key={c.id} data-card={c.id} className="scroll-mt-20">
+              {renderCard(c, (ev, correct) => onResult(c.id, ev, correct))}
+            </div>
+          ),
+        )}
         {cards.length === 0 && !error && <Skeleton />}
         {error && (
           <div className="card text-center">

@@ -82,7 +82,7 @@ export function SnippetCard({ card, onResult }: CardProps<C<"snippet">>) {
       <GlossText text={card.excerpt} glossary={card.glossary} />
       <div className="mt-4 flex items-center gap-3">
         <HeartBtn saved={card.saved} onToggle={(on) => onResult({ type: "save", kind: "passage", ref: card.key, on })} />
-        <Link href={`/read/${card.key}`} className="btn btn-ghost flex-1">
+        <Link href={`/read/${card.key}`} onClick={() => onResult(null)} className="btn btn-ghost flex-1">
           Đọc tiếp bài này →
         </Link>
       </div>
@@ -91,13 +91,16 @@ export function SnippetCard({ card, onResult }: CardProps<C<"snippet">>) {
 }
 
 /** 🏁 Đạt mục tiêu ngày */
-export function MilestoneCard({ card }: CardProps<C<"milestone">>) {
+export function MilestoneCard({ card, onResult }: CardProps<C<"milestone">>) {
   useEffect(() => {
+    // Đánh dấu đã xem → quay lại feed sẽ hiện dạng thu gọn, không bắn pháo giấy lần nữa
+    onResult(null);
     import("canvas-confetti").then(({ default: confetti }) => {
       confetti({ particleCount: 120, spread: 80, origin: { y: 0.7 } });
       setTimeout(() => confetti({ particleCount: 60, spread: 120, origin: { y: 0.6 } }), 350);
     });
     import("@/lib/sfx").then(({ sfx }) => sfx.win());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <article className="card anim-rise bg-gradient-to-br from-indigo-600 to-emerald-500 text-center text-white dark:from-indigo-600 dark:to-emerald-600">

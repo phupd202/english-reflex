@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { requirePageAuth } from "@/lib/auth";
 import { SpeakBtn } from "@/components/cards/Shell";
 import { q } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function SavedPage() {
+  await requirePageAuth();
   const [items, facts, passages] = await Promise.all([
     q<{ key: string; text: string; meaning_vi: string; example: string; ipa: string | null }>(
       `SELECT i.key, i.text, i.meaning_vi, i.example, i.ipa FROM saved s JOIN items i ON i.key = s.ref

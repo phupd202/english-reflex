@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requirePageAuth } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { GlossText } from "@/components/cards/LightCards";
 import { ReadDone } from "@/components/ReadDone";
@@ -7,6 +8,7 @@ import { q1 } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export default async function ReadPage({ params }: { params: Promise<{ key: string }> }) {
+  await requirePageAuth();
   const { key } = await params;
   const p = await q1<{ key: string; title: string; topic: string; body: string; glossary: Record<string, string>; read_at: string | null }>(
     "SELECT key, title, topic, body, glossary, read_at FROM passages WHERE key = $1",

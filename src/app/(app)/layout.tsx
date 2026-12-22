@@ -1,11 +1,7 @@
-import { redirect } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
-import { isAuthed } from "@/lib/auth";
 
-export const dynamic = "force-dynamic";
-
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  if (!(await isAuthed())) redirect("/login");
+/** Layout tĩnh: kiểm tra đăng nhập nằm ở proxy.ts (và lặp lại trong các trang đọc DB). */
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}

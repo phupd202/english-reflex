@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requirePageAuth } from "@/lib/auth";
 import { q, q1 } from "@/lib/db";
 import { getStats } from "@/lib/feed";
 import { learningDay } from "@/lib/srs";
@@ -6,6 +7,7 @@ import { learningDay } from "@/lib/srs";
 export const dynamic = "force-dynamic";
 
 export default async function ProgressPage() {
+  await requirePageAuth();
   const stats = await getStats();
   const [boxes, total, acc, speed, days, passages] = await Promise.all([
     q<{ box: number; n: string }>("SELECT box, count(*) AS n FROM item_state GROUP BY box ORDER BY box"),

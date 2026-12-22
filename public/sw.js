@@ -10,8 +10,8 @@ self.addEventListener("push", (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: "/icons/192",
-      badge: "/icons/192",
+      icon: "/apple-icon",
+      badge: "/apple-icon",
       data: { url: data.url },
       tag: "daily-reminder",
     }),

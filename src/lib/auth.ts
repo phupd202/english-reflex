@@ -1,13 +1,10 @@
 import "server-only";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { AUTH_COOKIE, tokenFor, validToken } from "./token";
 
-export const AUTH_COOKIE = "er_auth";
-
-/** Token cookie = sha256(passcode) → đổi passcode là mọi phiên cũ mất hiệu lực. */
-export function tokenFor(passcode: string) {
-  return createHash("sha256").update(`english-reflex:${passcode}`).digest("hex");
-}
+export { AUTH_COOKIE, tokenFor };
 
 export function authEnabled() {
   return !!process.env.APP_PASSCODE;
@@ -21,12 +18,18 @@ export function checkPasscode(input: string) {
 }
 
 export async function isAuthed() {
-  if (!authEnabled()) return true;
-  const c = (await cookies()).get(AUTH_COOKIE)?.value;
-  return !!c && c === tokenFor(process.env.APP_PASSCODE!);
+  return validToken((await cookies()).get(AUTH_COOKIE)?.value);
 }
 
 /** Dùng trong route handler: trả Response 401 nếu chưa đăng nhập. */
 export async function requireAuth(): Promise<Response | null> {
   return (await isAuthed()) ? null : Response.json({ error: "unauthorized" }, { status: 401 });
+}
+
+/**
+ * Dùng trong trang server đọc dữ liệu: lớp kiểm tra thứ 2 sau proxy.ts
+ * (không chỉ dựa vào proxy — nếu proxy bị vượt qua, dữ liệu vẫn được bảo vệ).
+ */
+export async function requirePageAuth() {
+  if (!(await isAuthed())) redirect("/login");
 }
