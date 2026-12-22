@@ -1,9 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { Stats } from "@/lib/types";
 
 /** Thanh trên cùng kiểu "Stories": chuỗi ngày, vòng tiến độ, số thẻ ôn và từ mới. */
 export function StatsBar({ stats }: { stats: Stats | null }) {
+  // Lời chào theo giờ trên máy người dùng: chỉ tính ở client để tránh lệch HTML server/client (React #418)
+  const [hello, setHello] = useState("");
+  useEffect(() => setHello(greeting()), []);
   const newLeft = stats ? Math.max(0, stats.newPerDay - stats.newToday) : 0;
   const total = stats ? stats.dueLeft + newLeft : 1;
   const progress = stats ? (stats.goalMet ? 1 : stats.cardsToday / Math.max(1, stats.cardsToday + total * 2)) : 0;
@@ -14,7 +18,7 @@ export function StatsBar({ stats }: { stats: Stats | null }) {
         <Ring value={progress} done={!!stats?.goalMet} />
         <div className="flex-1">
           <div className="text-[15px] font-extrabold leading-tight">
-            {stats?.goalMet ? "Hôm nay xong rồi ✨" : greeting()}
+            {stats?.goalMet ? "Hôm nay xong rồi ✨" : hello || "\u00a0"}
           </div>
           <div className="text-xs text-neutral-500">
             {stats ? `${stats.learned} mục đã thuộc · ${stats.cardsToday} thẻ hôm nay` : "Đang tải…"}

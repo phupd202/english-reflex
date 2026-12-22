@@ -15,7 +15,7 @@ export default async function ProgressPage() {
     ),
     q<{ wk: string; ms: string }>(
       `SELECT to_char(date_trunc('week', at), 'DD/MM') AS wk, avg(ms)::int AS ms FROM review_logs
-       WHERE correct AND ms < 30000 AND kind <> 'flip' GROUP BY date_trunc('week', at) ORDER BY date_trunc('week', at) DESC LIMIT 4`,
+       WHERE correct = true AND at >= now() - interval '28 days' AND ms < 30000 AND kind <> 'flip' GROUP BY date_trunc('week', at) ORDER BY date_trunc('week', at) DESC LIMIT 4`,
     ),
     q<{ day: string | Date; cards: number; goal_met: boolean }>(
       "SELECT day, cards, goal_met FROM daily ORDER BY day DESC LIMIT 28",

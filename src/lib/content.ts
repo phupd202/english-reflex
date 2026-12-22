@@ -67,37 +67,46 @@ function hash(s: string) {
 
 type Runner = (text: string, params?: unknown[]) => Promise<Record<string, any>[]>;
 
-export async function syncContent(run: Runner) {
-  const c = loadContent();
-  const h = hash(JSON.stringify(c));
-  const [s] = await run("SELECT content_hash FROM settings WHERE id = 1");
-  if (s?.content_hash === h) return;
+/** Cache trong bộ nhớ: nội dung tĩnh, đọc từ JSON đã bundle → không cần hỏi DB. */
+let cached: ReturnType<typeof loadContent> | null = null;
+export function content() {
+  return (cached ??= loadContent());
+}
 
-  let ord = 0;
-  for (const it of c.items) {
-    await run(
-      `INSERT INTO items (key, ord, day, type, text, pos, ipa, meaning_vi, meaning_en, example, example_vi, cloze, answer, distractors, topic)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
-       ON CONFLICT (key) DO UPDATE SET ord=$2, day=$3, type=$4, text=$5, pos=$6, ipa=$7, meaning_vi=$8, meaning_en=$9,
-         example=$10, example_vi=$11, cloze=$12, answer=$13, distractors=$14, topic=$15`,
-      [it.key, ord++, it.day, it.type, it.text, it.pos ?? null, it.ipa ?? null, it.meaning_vi, it.meaning_en ?? null,
-       it.example, it.example_vi ?? null, it.cloze, it.answer ?? it.text, JSON.stringify(it.distractors), it.topic ?? null],
-    );
-  }
-  for (const f of c.facts) {
-    await run(
-      `INSERT INTO facts (key, topic, body, body_vi) VALUES ($1,$2,$3,$4)
-       ON CONFLICT (key) DO UPDATE SET topic=$2, body=$3, body_vi=$4`,
-      [f.key, f.topic, f.body, f.body_vi],
-    );
-  }
-  let pord = 0;
-  for (const p of c.passages) {
-    await run(
-      `INSERT INTO passages (key, ord, day, title, topic, body, glossary) VALUES ($1,$2,$3,$4,$5,$6,$7)
-       ON CONFLICT (key) DO UPDATE SET ord=$2, day=$3, title=$4, topic=$5, body=$6, glossary=$7`,
-      [p.key, pord++, p.day, p.title, p.topic, p.body, JSON.stringify(p.glossary)],
-    );
-  }
+/** Upsert cả lô bằng jsonb_to_recordset: 3 lượt gọi DB thay vì ~100 lượt. Chỉ chạy khi hash nội dung đổi. */
+export async function syncContent(run: Runner, currentHash: string | null) {
+  const c = content();
+  const h = hash(JSON.stringify(c));
+  if (currentHash === h) return;
+
+  const items = c.items.map((it, ord) => ({
+    ...it, ord, pos: it.pos ?? null, ipa: it.ipa ?? null, meaning_en: it.meaning_en ?? null,
+    example_vi: it.example_vi ?? null, answer: it.answer ?? it.text, topic: it.topic ?? null,
+  }));
+  await run(
+    `INSERT INTO items (key, ord, day, type, text, pos, ipa, meaning_vi, meaning_en, example, example_vi, cloze, answer, distractors, topic)
+     SELECT key, ord, day, type, text, pos, ipa, meaning_vi, meaning_en, example, example_vi, cloze, answer, distractors, topic
+     FROM jsonb_to_recordset($1::jsonb) AS x(key text, ord int, day int, type text, text text, pos text, ipa text,
+       meaning_vi text, meaning_en text, example text, example_vi text, cloze text, answer text, distractors jsonb, topic text)
+     ON CONFLICT (key) DO UPDATE SET ord = EXCLUDED.ord, day = EXCLUDED.day, type = EXCLUDED.type, text = EXCLUDED.text,
+       pos = EXCLUDED.pos, ipa = EXCLUDED.ipa, meaning_vi = EXCLUDED.meaning_vi, meaning_en = EXCLUDED.meaning_en,
+       example = EXCLUDED.example, example_vi = EXCLUDED.example_vi, cloze = EXCLUDED.cloze, answer = EXCLUDED.answer,
+       distractors = EXCLUDED.distractors, topic = EXCLUDED.topic`,
+    [JSON.stringify(items)],
+  );
+  await run(
+    `INSERT INTO facts (key, topic, body, body_vi)
+     SELECT key, topic, body, body_vi FROM jsonb_to_recordset($1::jsonb) AS x(key text, topic text, body text, body_vi text)
+     ON CONFLICT (key) DO UPDATE SET topic = EXCLUDED.topic, body = EXCLUDED.body, body_vi = EXCLUDED.body_vi`,
+    [JSON.stringify(c.facts)],
+  );
+  await run(
+    `INSERT INTO passages (key, ord, day, title, topic, body, glossary)
+     SELECT key, ord, day, title, topic, body, glossary
+     FROM jsonb_to_recordset($1::jsonb) AS x(key text, ord int, day int, title text, topic text, body text, glossary jsonb)
+     ON CONFLICT (key) DO UPDATE SET ord = EXCLUDED.ord, day = EXCLUDED.day, title = EXCLUDED.title,
+       topic = EXCLUDED.topic, body = EXCLUDED.body, glossary = EXCLUDED.glossary`,
+    [JSON.stringify(c.passages.map((p, ord) => ({ ...p, ord })))],
+  );
   await run("UPDATE settings SET content_hash = $1 WHERE id = 1", [h]);
 }
